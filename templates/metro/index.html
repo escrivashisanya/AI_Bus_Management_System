@@ -180,6 +180,48 @@
 @media (max-width: 600px) {
     .steps-grid, .features-grid { grid-template-columns: 1fr; }
     .hero-stats { gap: 20px; }
+
+
+
+
+
+
+
+
+
+    
+#chat-box{
+position:fixed;
+bottom:90px;
+right:20px;
+width:300px;
+background:white;
+border:1px solid #ccc;
+border-radius:10px;
+display:none;
+}
+
+#chat-header{
+background:#007bff;
+color:white;
+padding:10px;
+}
+
+#chat-messages{
+height:200px;
+overflow:auto;
+padding:10px;
+}
+
+#user-input{
+width:100%;
+padding:5px;
+}
+
+
+
+
+
 }
 </style>
 {% endblock %}
@@ -382,4 +424,211 @@ function quickBook() {
     window.location.href = url;
 }
 </script>
+
+<input id="msg">
+<button onclick="send()">Send</button>
+
+<div id="reply"></div>
+
+<script>
+function send(){
+let message = document.getElementById("msg").value;
+
+fetch("/ai-chat/",{
+method:"POST",
+body:JSON.stringify({message:message})
+})
+.then(res=>res.json())
+.then(data=>{
+document.getElementById("reply").innerHTML=data.reply
+})
+}
+</script>
+
+
+<script>
+function sendMessage(){
+
+let message = document.getElementById("user-message").value;
+
+fetch("/ai-chat/",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({message:message})
+})
+
+.then(response => response.json())
+.then(data => {
+
+let chat = document.getElementById("chat-response");
+
+chat.innerHTML += "<p><b>You:</b> " + message + "</p>";
+chat.innerHTML += "<p><b>AI:</b> " + data.reply + "</p>";
+
+document.getElementById("user-message").value="";
+
+})
+
+}
+</script>
+
+<!-- AI CHAT BUBBLE -->
+<div id="chat-bubble" onclick="toggleChat()">🤖</div>
+
+<div id="chat-box">
+    <div id="chat-header">Bus AI Assistant</div>
+
+    <div id="chat-messages"></div>
+
+    <input id="user-input" type="text" placeholder="Ask about routes...">
+
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+
+
+<script>
+
+function toggleChat(){
+
+let box = document.getElementById("chat-box");
+
+if(box.style.display === "none"){
+box.style.display = "block";
+}else{
+box.style.display = "none";
+}
+
+}
+
+function sendMessage(){
+
+let input = document.getElementById("user-input");
+let message = input.value;
+
+fetch("/ai-chat/",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({message:message})
+})
+
+.then(response => response.json())
+.then(data => {
+
+let chat = document.getElementById("chat-messages");
+
+chat.innerHTML += "<p><b>You:</b> "+message+"</p>";
+chat.innerHTML += "<p><b>AI:</b> "+data.reply+"</p>";
+
+input.value="";
+
+})
+
+}
+
+</script>
+
+<div id="chat-bubble" onclick="toggleChat()">🤖</div>
+
+<div id="chat-box">
+    <div id="chat-header">Bus AI Assistant</div>
+    <div id="chat-messages"></div>
+    <input id="user-input" type="text">
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<style>
+#chat-bubble{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#007bff;
+color:white;
+width:60px;
+height:60px;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:30px;
+cursor:pointer;
+z-index:9999;
+}
+</style>
+
+<div id="chat-bubble">🤖</div>
+
+
+<div id="chat-window" style="display:none;position:fixed;bottom:90px;right:20px;width:300px;height:400px;background:white;border:1px solid #ccc;border-radius:8px;box-shadow:0 4px 8px rgba(0,0,0,0.2);z-index:9999;flex-direction:column;overflow:hidden;">
+    <div id="chat-header" style="background:#007bff;color:white;padding:10px;font-weight:bold;cursor:pointer;">
+        SuperMetro AI
+        <span id="chat-close" style="float:right;cursor:pointer;">✖</span>
+    </div>
+    <div id="chat-messages" style="padding:10px;height:300px;overflow-y:auto;"></div>
+    <div style="padding:10px;border-top:1px solid #ccc;">
+        <input id="chat-input" type="text" placeholder="Type a message..." style="width:80%;padding:5px;">
+        <button id="chat-send" style="width:18%;padding:5px;background:#007bff;color:white;border:none;">Send</button>
+    </div>
+</div>
+
+
+<script>
+const chatBubble = document.getElementById('chat-bubble');
+const chatWindow = document.getElementById('chat-window');
+const chatClose = document.getElementById('chat-close');
+const chatMessages = document.getElementById('chat-messages');
+const chatInput = document.getElementById('chat-input');
+const chatSend = document.getElementById('chat-send');
+
+chatBubble.addEventListener('click', () => {
+    chatWindow.style.display = 'flex';
+});
+
+chatClose.addEventListener('click', () => {
+    chatWindow.style.display = 'none';
+});
+
+function addMessage(sender, text){
+    const div = document.createElement('div');
+    div.style.marginBottom = '8px';
+    div.innerHTML = `<b>${sender}:</b> ${text}`;
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+chatSend.addEventListener('click', sendMessage);
+chatInput.addEventListener('keypress', function(e){
+    if(e.key === 'Enter') sendMessage();
+});
+
+function sendMessage(){
+    const message = chatInput.value.trim();
+    if(!message) return;
+    addMessage('You', message);
+    chatInput.value = '';
+
+    fetch('/ai-chat/', {
+        method:'POST',
+        headers:{
+            'Content-Type':'application/json',
+            
+        },
+        body: JSON.stringify({message})
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        addMessage('AI', data.reply || "Sorry, I couldn't respond.");
+    })
+    .catch(err=>{
+        addMessage('AI', "Error connecting to AI.");
+        console.error(err);
+    });
+}
+</script>
+
+
 {% endblock %}

@@ -13,7 +13,12 @@ from django.conf import settings
 from django.db.models import Count, Sum, Q
 from .models import Route, Matatu, Schedule, Booking, MPesaTransaction
 from .forms import BookingForm, ScheduleForm, RouteForm, MatatuForm
+import openai
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+import json
 
+openai.api_key = "YOUR_API_KEY"
 
 # ─── PUBLIC VIEWS ─────────────────────────────────────────────────────────────
 
@@ -588,3 +593,21 @@ def admin_matatus(request):
             form.save()
             return redirect('admin_matatus')
     return render(request, 'metro/admin_matatus.html', {'matatus': matatus, 'form': form})
+
+
+
+@csrf_exempt
+def ai_chat(request):
+    data = json.loads(request.body)
+    message = data.get("message")
+
+    response = openai.ChatCompletion.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": "You are an assistant for a bus transport system."},
+            {"role": "user", "content": message}
+        ]
+    )
+
+    reply = response.choices[0].message.content
+    return JsonResponse({"reply": reply})

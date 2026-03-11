@@ -31,4 +31,5 @@ urlpatterns = [
     path('admin-panel/routes/add/', views.admin_route_add, name='admin_route_add'),
     path('admin-panel/routes/<int:pk>/edit/', views.admin_route_edit, name='admin_route_edit'),
     path('admin-panel/matatus/', views.admin_matatus, name='admin_matatus'),
+    path("ai-chat/", views.ai_chat, name="ai_chat"),
 ]
