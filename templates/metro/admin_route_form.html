@@ -1,0 +1,56 @@
+{% extends 'metro/admin_base.html' %}
+{% block title %}{{ action }} Route – Admin{% endblock %}
+{% block topbar_title %}{{ action }} Route{% endblock %}
+
+{% block content %}
+<div style="max-width:700px;">
+    <div style="margin-bottom:24px;"><a href="{% url 'admin_routes' %}" class="btn btn-secondary">← Back</a></div>
+    <div class="form-card">
+        <h2 style="font-size:1.1rem; margin-bottom:24px;">{{ action }} Route</h2>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>Route Name</label>
+                    {{ form.name }}
+                </div>
+                <div class="form-group">
+                    <label>Origin</label>
+                    {{ form.origin }}
+                </div>
+                <div class="form-group">
+                    <label>Destination</label>
+                    {{ form.destination }}
+                </div>
+                <div class="form-group full">
+                    <label>Via (stops along the way)</label>
+                    {{ form.via }}
+                </div>
+                <div class="form-group">
+                    <label>Distance (km)</label>
+                    {{ form.distance_km }}
+                </div>
+                <div class="form-group">
+                    <label>Fare (KES)</label>
+                    {{ form.fare }}
+                </div>
+                <div class="form-group">
+                    <label>Active?</label>
+                    {{ form.is_active }}
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 Save Route</button>
+                <a href="{% url 'admin_routes' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-group input, .form-group select { width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:9px; font-family:'DM Sans',sans-serif; font-size:0.9rem; outline:none; }
+.form-group input:focus, .form-group select:focus { border-color:var(--green); }
+</style>
+{% endblock %}

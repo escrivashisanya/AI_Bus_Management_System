@@ -1,0 +1,66 @@
+{% extends 'metro/admin_base.html' %}
+{% block title %}Bookings – SuperMetro Admin{% endblock %}
+{% block topbar_title %}🎫 All Bookings{% endblock %}
+
+{% block content %}
+<div class="filter-bar">
+    <form method="GET" style="display:flex; gap:12px; flex-wrap:wrap; width:100%;">
+        <input class="filter-input" type="text" name="search" value="{{ search }}" placeholder="Search name, phone, reference...">
+        <select class="filter-input" name="status" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
+            <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+            <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+        </select>
+        <input class="filter-input" type="date" name="date" value="{{ date_filter }}" onchange="this.form.submit()">
+        <button type="submit" class="btn btn-primary">🔍 Search</button>
+        <a href="{% url 'admin_bookings' %}" class="btn btn-secondary">Clear</a>
+    </form>
+</div>
+
+<div class="table-card">
+    <div class="table-card-header">
+        <h3>Bookings ({{ bookings|length }})</h3>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Reference</th>
+                <th>Passenger</th>
+                <th>Route</th>
+                <th>Travel Date</th>
+                <th>Departure</th>
+                <th>Passengers</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in bookings %}
+            <tr>
+                <td><strong style="font-family:'Syne',sans-serif; letter-spacing:1px; font-size:0.8rem;">{{ booking.booking_reference }}</strong></td>
+                <td>
+                    {{ booking.passenger_name }}<br>
+                    <small style="color:var(--grey);">{{ booking.passenger_phone }}</small>
+                </td>
+                <td style="font-size:0.8rem;">{{ booking.route }}</td>
+                <td style="font-size:0.8rem;">{{ booking.travel_date|date:"d M Y" }}</td>
+                <td style="font-size:0.85rem; font-weight:600;">
+                    {% if booking.schedule %}{{ booking.schedule.departure_time|time:"H:i" }}{% else %}—{% endif %}
+                </td>
+                <td style="text-align:center;">{{ booking.num_passengers }}</td>
+                <td style="font-weight:600;">KES {{ booking.total_fare|floatformat:0 }}</td>
+                <td><span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                <td>
+                    <a href="{% url 'admin_booking_detail' booking.pk %}" class="btn btn-secondary btn-sm">View</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" style="text-align:center; padding:40px; color:var(--grey);">No bookings found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

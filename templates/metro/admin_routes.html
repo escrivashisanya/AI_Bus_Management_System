@@ -1,0 +1,46 @@
+{% extends 'metro/admin_base.html' %}
+{% block title %}Routes – SuperMetro Admin{% endblock %}
+{% block topbar_title %}🗺️ Routes{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:flex-end; margin-bottom:20px;">
+    <a href="{% url 'admin_route_add' %}" class="btn btn-primary">➕ Add New Route</a>
+</div>
+<div class="table-card">
+    <div class="table-card-header"><h3>All Routes ({{ routes|length }})</h3></div>
+    <table>
+        <thead>
+            <tr>
+                <th>Route</th>
+                <th>Origin</th>
+                <th>Destination</th>
+                <th>Via</th>
+                <th>Distance</th>
+                <th>Fare</th>
+                <th>Bookings</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for route in routes %}
+            <tr>
+                <td><strong>{{ route.name }}</strong></td>
+                <td>{{ route.origin }}</td>
+                <td>{{ route.destination }}</td>
+                <td style="font-size:0.8rem; color:var(--grey);">{{ route.via|default:"—" }}</td>
+                <td>{{ route.distance_km }} km</td>
+                <td><strong style="color:var(--green);">KES {{ route.fare }}</strong></td>
+                <td><span class="badge badge-confirmed">{{ route.booking_count }}</span></td>
+                <td><span class="badge {% if route.is_active %}badge-active{% else %}badge-inactive{% endif %}">{% if route.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                <td>
+                    <a href="{% url 'admin_route_edit' route.pk %}" class="btn btn-secondary btn-sm">✏️ Edit</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" style="text-align:center; padding:40px; color:var(--grey);">No routes. <a href="{% url 'admin_route_add' %}" style="color:var(--green);">Add the first one →</a></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

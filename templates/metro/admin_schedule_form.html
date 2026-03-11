@@ -1,0 +1,65 @@
+{% extends 'metro/admin_base.html' %}
+{% block title %}{{ action }} Schedule – Admin{% endblock %}
+{% block topbar_title %}{{ action }} Schedule{% endblock %}
+
+{% block content %}
+<div style="max-width:700px;">
+    <div style="margin-bottom:24px;">
+        <a href="{% url 'admin_schedules' %}" class="btn btn-secondary">← Back to Schedules</a>
+    </div>
+    <div class="form-card">
+        <h2 style="font-size:1.1rem; margin-bottom:24px;">{{ action }} Matatu Schedule</h2>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Matatu</label>
+                    {{ form.matatu }}
+                </div>
+                <div class="form-group">
+                    <label>Route</label>
+                    {{ form.route }}
+                </div>
+                <div class="form-group">
+                    <label>Departure Time</label>
+                    {{ form.departure_time }}
+                </div>
+                <div class="form-group">
+                    <label>Arrival Time</label>
+                    {{ form.arrival_time }}
+                </div>
+                <div class="form-group">
+                    <label>Day Type</label>
+                    {{ form.day_type }}
+                </div>
+                <div class="form-group">
+                    <label>Available Seats</label>
+                    {{ form.available_seats }}
+                </div>
+                <div class="form-group">
+                    <label>Active</label>
+                    {{ form.is_active }}
+                </div>
+                <div class="form-group full">
+                    <label>Notes</label>
+                    {{ form.notes }}
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 Save Schedule</button>
+                <a href="{% url 'admin_schedules' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-group select, .form-group input, .form-group textarea {
+    width:100%; padding:10px 14px; border:1.5px solid var(--border);
+    border-radius:9px; font-family:'DM Sans',sans-serif; font-size:0.9rem; outline:none;
+}
+.form-group select:focus, .form-group input:focus { border-color:var(--green); }
+</style>
+{% endblock %}

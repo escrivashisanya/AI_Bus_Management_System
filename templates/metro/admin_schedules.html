@@ -1,0 +1,66 @@
+{% extends 'metro/admin_base.html' %}
+{% block title %}Schedules – SuperMetro Admin{% endblock %}
+{% block topbar_title %}📅 Matatu Schedules{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <form method="GET" style="display:flex; gap:12px;">
+        <select class="filter-input" name="route" onchange="this.form.submit()">
+            <option value="">All Routes</option>
+            {% for route in routes %}
+            <option value="{{ route.id }}" {% if route_filter == route.id|stringformat:'s' %}selected{% endif %}>{{ route }}</option>
+            {% endfor %}
+        </select>
+    </form>
+    <a href="{% url 'admin_schedule_add' %}" class="btn btn-primary">➕ Add New Schedule</a>
+</div>
+
+<div class="table-card">
+    <div class="table-card-header">
+        <h3>Schedules ({{ schedules|length }})</h3>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Matatu</th>
+                <th>Route</th>
+                <th>Departure</th>
+                <th>Arrival</th>
+                <th>Day Type</th>
+                <th>Seats</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in schedules %}
+            <tr>
+                <td><strong>{{ s.matatu.plate_number }}</strong><br><small style="color:var(--grey);">{{ s.matatu.driver_name }}</small></td>
+                <td style="font-size:0.85rem;">{{ s.route }}</td>
+                <td><strong style="font-family:'Syne',sans-serif;">{{ s.departure_time|time:"H:i" }}</strong></td>
+                <td style="color:var(--grey);">{{ s.arrival_time|time:"H:i" }}</td>
+                <td>{{ s.get_day_type_display }}</td>
+                <td>
+                    <span class="badge {% if s.available_seats > 5 %}badge-confirmed{% elif s.available_seats > 0 %}badge-pending{% else %}badge-cancelled{% endif %}">
+                        {{ s.available_seats }} seats
+                    </span>
+                </td>
+                <td>
+                    <span class="badge {% if s.is_active %}badge-active{% else %}badge-inactive{% endif %}">
+                        {% if s.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </td>
+                <td>
+                    <div style="display:flex; gap:6px;">
+                        <a href="{% url 'admin_schedule_edit' s.pk %}" class="btn btn-secondary btn-sm">✏️ Edit</a>
+                        <a href="{% url 'admin_schedule_delete' s.pk %}" class="btn btn-danger btn-sm">🗑️</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" style="text-align:center; padding:40px; color:var(--grey);">No schedules found. <a href="{% url 'admin_schedule_add' %}" style="color:var(--green);">Add the first one →</a></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

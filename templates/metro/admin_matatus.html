@@ -1,0 +1,61 @@
+{% extends 'metro/admin_base.html' %}
+{% block title %}Matatus – SuperMetro Admin{% endblock %}
+{% block topbar_title %}🚌 Fleet Management{% endblock %}
+
+{% block content %}
+<div style="display:grid; grid-template-columns:2fr 1fr; gap:24px; align-items:start;">
+    <div class="table-card">
+        <div class="table-card-header"><h3>All Matatus ({{ matatus|length }})</h3></div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Plate Number</th>
+                    <th>Driver</th>
+                    <th>Route</th>
+                    <th>Capacity</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in matatus %}
+                <tr>
+                    <td><strong style="font-family:'Syne',sans-serif; letter-spacing:1px;">{{ m.plate_number }}</strong></td>
+                    <td>{{ m.driver_name }}<br><small style="color:var(--grey);">{{ m.driver_phone }}</small></td>
+                    <td style="font-size:0.85rem;">{{ m.route|default:"—" }}</td>
+                    <td>{{ m.capacity }} seats</td>
+                    <td>
+                        <span class="badge {% if m.status == 'on_route' %}badge-confirmed{% elif m.status == 'at_terminus' %}badge-pending{% else %}badge-cancelled{% endif %}">
+                            {{ m.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="text-align:center; padding:40px; color:var(--grey);">No matatus registered yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Add Matatu Form -->
+    <div class="form-card">
+        <h3 style="font-size:0.95rem; margin-bottom:20px;">➕ Register New Matatu</h3>
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group" style="margin-bottom:14px;">
+                <label style="display:block; font-size:0.75rem; font-weight:600; color:var(--grey); margin-bottom:5px; text-transform:uppercase;">{{ field.label }}</label>
+                {{ field }}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:8px;">Register Matatu</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-group input, .form-group select { width:100%; padding:9px 12px; border:1.5px solid var(--border); border-radius:8px; font-family:'DM Sans',sans-serif; font-size:0.875rem; outline:none; }
+.form-group input:focus, .form-group select:focus { border-color:var(--green); }
+</style>
+{% endblock %}

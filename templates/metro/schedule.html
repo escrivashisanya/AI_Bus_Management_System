@@ -1,0 +1,377 @@
+{% extends 'metro/base.html' %}
+{% block title %}Live Schedule – SuperMetro Kenya{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-header {
+    background: linear-gradient(135deg, #0D1F12, #0A2E1A);
+    color: white; padding: 48px max(24px, calc((100vw - 1200px)/2)) 40px;
+}
+.page-header .eyebrow { color: #4ADE80; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; margin-bottom:8px; }
+.page-header h1 { font-size:2.2rem; font-weight:800; margin-bottom:8px; }
+.page-header p { color:rgba(255,255,255,0.65); font-size:0.95rem; }
+
+.schedule-layout {
+    display: grid; grid-template-columns: 1fr 340px; gap: 32px;
+    max-width: 1200px; margin: 40px auto; padding: 0 24px;
+}
+
+/* FILTER BAR */
+.filter-bar {
+    background: white; border-radius: 16px;
+    border: 1px solid var(--border); padding: 20px 24px;
+    display: flex; gap: 16px; align-items: flex-end; margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+.filter-group { flex: 1; min-width: 180px; }
+.filter-group label { display:block; font-size:0.75rem; font-weight:600; color:var(--grey); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.4px; }
+.filter-group select, .filter-group input {
+    width:100%; padding:10px 14px; border:1.5px solid var(--border);
+    border-radius:10px; font-family:'DM Sans', sans-serif; font-size:0.9rem; outline:none;
+}
+.filter-group select:focus { border-color:var(--green); }
+.btn-filter {
+    padding:10px 20px; background:var(--green); color:white;
+    border:none; border-radius:10px; font-weight:600; cursor:pointer;
+    font-family:'DM Sans', sans-serif; font-size:0.9rem; white-space:nowrap;
+}
+
+/* SCHEDULE TABLE */
+.schedule-card {
+    background:white; border-radius:20px;
+    border:1px solid var(--border); overflow:hidden;
+}
+.schedule-card-header {
+    padding:20px 24px; border-bottom:1px solid var(--border);
+    display:flex; justify-content:space-between; align-items:center;
+}
+.schedule-card-header h3 { font-size:1rem; font-weight:700; }
+.refresh-btn {
+    padding:6px 14px; background:var(--green-light); color:var(--green-dark);
+    border:none; border-radius:8px; font-size:0.8rem; font-weight:600;
+    cursor:pointer; font-family:'DM Sans', sans-serif;
+}
+
+.schedule-table { width:100%; border-collapse:collapse; }
+.schedule-table th {
+    padding:12px 20px; text-align:left;
+    font-size:0.75rem; font-weight:700; color:var(--grey);
+    text-transform:uppercase; letter-spacing:0.5px;
+    border-bottom:1px solid var(--border); background:var(--grey-light);
+}
+.schedule-table td {
+    padding:16px 20px; border-bottom:1px solid var(--border);
+    font-size:0.9rem; vertical-align:middle;
+}
+.schedule-table tr:last-child td { border-bottom:none; }
+.schedule-table tr:hover td { background:var(--grey-light); }
+
+.time-badge {
+    font-family:'Syne', sans-serif; font-size:1.1rem; font-weight:800;
+    color:var(--black);
+}
+.time-badge small { font-size:0.7rem; font-weight:500; color:var(--grey); display:block; }
+.status-badge {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:4px 10px; border-radius:20px;
+    font-size:0.75rem; font-weight:600;
+}
+.status-available { background:#D1FAE5; color:#065F46; }
+.status-filling { background:#FEF3C7; color:#92400E; }
+.status-full { background:#FEE2E2; color:#991B1B; }
+
+.next-up-badge {
+    display:inline-flex; align-items:center; gap:4px;
+    background: linear-gradient(135deg, var(--green), #00C261);
+    color:white; padding:3px 10px; border-radius:20px;
+    font-size:0.7rem; font-weight:700;
+    animation:glow 2s ease-in-out infinite;
+}
+@keyframes glow { 0%,100%{box-shadow:0 0 0 rgba(0,166,81,0.4)} 50%{box-shadow:0 0 12px rgba(0,166,81,0.6)} }
+
+.book-link {
+    padding:8px 14px; background:var(--green); color:white;
+    border-radius:8px; font-size:0.8rem; font-weight:600;
+    text-decoration:none; white-space:nowrap;
+    transition:background 0.2s;
+}
+.book-link:hover { background:var(--green-dark); }
+
+/* EMPTY STATE */
+.empty-state {
+    text-align:center; padding:60px 20px; color:var(--grey);
+}
+.empty-state .icon { font-size:3rem; margin-bottom:16px; }
+.empty-state h3 { font-size:1.1rem; margin-bottom:8px; color:var(--black); }
+.empty-state p { font-size:0.875rem; }
+
+/* AI ASSISTANT */
+.ai-card {
+    background:linear-gradient(135deg, #0D1F12, #0A2E1A);
+    border-radius:20px; padding:24px; color:white;
+    position:sticky; top:88px;
+}
+.ai-card-header { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+.ai-avatar {
+    width:44px; height:44px; background:var(--green);
+    border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-size:1.4rem;
+}
+.ai-card-header h3 { font-size:1rem; font-weight:700; }
+.ai-card-header p { font-size:0.75rem; color:rgba(255,255,255,0.5); margin-top:2px; }
+
+.ai-chat { display:flex; flex-direction:column; gap:12px; margin-bottom:16px; min-height:120px; }
+.ai-message, .user-message { border-radius:12px; padding:12px 14px; font-size:0.85rem; line-height:1.6; }
+.ai-message { background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.9); border-radius:4px 12px 12px 12px; }
+.user-message { background:var(--green); color:white; text-align:right; border-radius:12px 4px 12px 12px; align-self:flex-end; max-width:90%; }
+
+.ai-input-row { display:flex; gap:8px; }
+.ai-input {
+    flex:1; padding:10px 14px;
+    background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15);
+    border-radius:10px; color:white; font-family:'DM Sans', sans-serif;
+    font-size:0.85rem; outline:none;
+}
+.ai-input::placeholder { color:rgba(255,255,255,0.4); }
+.ai-input:focus { border-color:var(--green); }
+.ai-send-btn {
+    padding:10px 14px; background:var(--green); color:white;
+    border:none; border-radius:10px; cursor:pointer; font-size:1rem;
+    transition:background 0.2s;
+}
+.ai-send-btn:hover { background:#00C261; }
+
+.ai-suggestions { display:flex; flex-direction:column; gap:6px; margin-top:12px; }
+.ai-suggestion {
+    background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1);
+    border-radius:8px; padding:8px 12px; font-size:0.78rem; color:rgba(255,255,255,0.7);
+    cursor:pointer; transition:all 0.2s; text-align:left;
+}
+.ai-suggestion:hover { background:rgba(0,166,81,0.2); border-color:var(--green); color:white; }
+
+.ai-typing {
+    display:flex; gap:4px; align-items:center; padding:8px 0;
+}
+.typing-dot {
+    width:7px; height:7px; background:rgba(255,255,255,0.4);
+    border-radius:50%; animation:typingBounce 1.2s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay:0.2s; }
+.typing-dot:nth-child(3) { animation-delay:0.4s; }
+@keyframes typingBounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+
+@media (max-width:900px) {
+    .schedule-layout { grid-template-columns:1fr; }
+    .ai-card { position:static; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="eyebrow">📅 Live Schedules</div>
+    <h1>Matatu Timetable</h1>
+    <p>Check departure times, seat availability, and get AI-powered travel guidance.</p>
+</div>
+
+<div class="schedule-layout" style="max-width:1200px; margin:40px auto; padding:0 24px;">
+    <div>
+        <!-- Filters -->
+        <form method="GET" action="{% url 'schedule' %}">
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>Route</label>
+                    <select name="route" id="route-filter" onchange="this.form.submit()">
+                        <option value="">All Routes</option>
+                        {% for route in routes %}
+                        <option value="{{ route.id }}" {% if selected_route_id == route.id|stringformat:'s' %}selected{% endif %}>
+                            {{ route.origin }} → {{ route.destination }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Date</label>
+                    <input type="date" name="date" value="{{ request.GET.date }}" onchange="this.form.submit()">
+                </div>
+                <button type="submit" class="btn-filter">🔍 Search</button>
+            </div>
+        </form>
+
+        <!-- Schedule Table -->
+        <div class="schedule-card">
+            <div class="schedule-card-header">
+                <h3>
+                    {% if selected_route_id %}
+                        {% for s in schedules %}{% if forloop.first %}{{ s.route }}{% endif %}{% endfor %}
+                        {% if not schedules %}Selected Route{% endif %}
+                    {% else %}
+                        All Schedules
+                    {% endif %}
+                </h3>
+                <button class="refresh-btn" onclick="location.reload()">🔄 Refresh</button>
+            </div>
+
+            {% if schedules %}
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th>Departure</th>
+                        <th>Arrival</th>
+                        <th>Matatu</th>
+                        <th>Day</th>
+                        <th>Seats</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in schedules %}
+                    <tr>
+                        <td>
+                            <div class="time-badge">
+                                {{ s.departure_time|time:"H:i" }}
+                                {% if forloop.first %}<span class="next-up-badge" style="display:inline-flex;">⚡ Next Up</span>{% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="time-badge">{{ s.arrival_time|time:"H:i" }}
+                                <small>Estimated</small>
+                            </div>
+                        </td>
+                        <td>
+                            <strong>{{ s.matatu.plate_number }}</strong><br>
+                            <small style="color:var(--grey)">Cap: {{ s.matatu.capacity }}</small>
+                        </td>
+                        <td>{{ s.get_day_type_display }}</td>
+                        <td>
+                            <span class="status-badge {% if s.available_seats > 5 %}status-available{% elif s.available_seats > 0 %}status-filling{% else %}status-full{% endif %}">
+                                {{ s.available_seats }} seats
+                            </span>
+                        </td>
+                        <td>
+                            {% if s.available_seats > 0 %}
+                            <span class="status-badge status-available">● Available</span>
+                            {% else %}
+                            <span class="status-badge status-full">● Full</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if s.available_seats > 0 %}
+                            <a href="{% url 'book_ride' %}?route={{ s.route.id }}&schedule={{ s.id }}" class="book-link">Book →</a>
+                            {% else %}
+                            <span style="color:var(--grey); font-size:0.8rem;">Sold out</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% elif selected_route_id %}
+            <div class="empty-state">
+                <div class="icon">🚌</div>
+                <h3>No Schedules Found</h3>
+                <p>No active schedules for this route. Try another route or check back later.</p>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="icon">📅</div>
+                <h3>Select a Route</h3>
+                <p>Choose a route from the filter above to view the schedule.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- AI ASSISTANT SIDEBAR -->
+    <div>
+        <div class="ai-card">
+            <div class="ai-card-header">
+                <div class="ai-avatar">🤖</div>
+                <div>
+                    <h3>Metro AI Assistant</h3>
+                    <p>Powered by Claude AI</p>
+                </div>
+            </div>
+
+            <div class="ai-chat" id="ai-chat">
+                <div class="ai-message">
+                    👋 Habari! I'm your SuperMetro AI guide. Ask me anything about routes, schedules, or which matatu to take!
+                </div>
+            </div>
+
+            <div class="ai-input-row">
+                <input type="text" class="ai-input" id="ai-input"
+                    placeholder="e.g. When's the next matatu?" onkeydown="if(event.key==='Enter') sendAiQuery()">
+                <button class="ai-send-btn" onclick="sendAiQuery()">→</button>
+            </div>
+
+            <div class="ai-suggestions" id="ai-suggestions">
+                <button class="ai-suggestion" onclick="askSuggestion(this)">🕐 When is the next matatu?</button>
+                <button class="ai-suggestion" onclick="askSuggestion(this)">💰 What's the cheapest route to CBD?</button>
+                <button class="ai-suggestion" onclick="askSuggestion(this)">🪑 How many seats are available?</button>
+                <button class="ai-suggestion" onclick="askSuggestion(this)">⏱️ How long is the journey?</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const selectedRouteId = '{{ selected_route_id }}';
+
+async function sendAiQuery() {
+    const input = document.getElementById('ai-input');
+    const query = input.value.trim();
+    if (!query) return;
+
+    addMessage(query, 'user');
+    input.value = '';
+
+    // Show typing indicator
+    const typingEl = document.createElement('div');
+    typingEl.className = 'ai-typing';
+    typingEl.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+    typingEl.id = 'typing-indicator';
+    document.getElementById('ai-chat').appendChild(typingEl);
+    scrollChat();
+
+    try {
+        const params = new URLSearchParams({ query });
+        if (selectedRouteId) params.set('route_id', selectedRouteId);
+
+        const res = await fetch('/api/ai-schedule-assistant/?' + params);
+        const data = await res.json();
+
+        document.getElementById('typing-indicator')?.remove();
+        addMessage(data.response || 'Sorry, I could not process that. Please try again.', 'ai');
+    } catch(e) {
+        document.getElementById('typing-indicator')?.remove();
+        addMessage('⚠️ Connection error. Please check your internet and try again.', 'ai');
+    }
+
+    // Hide suggestions after first interaction
+    document.getElementById('ai-suggestions').style.display = 'none';
+}
+
+function askSuggestion(el) {
+    document.getElementById('ai-input').value = el.textContent.replace(/^[🕐💰🪑⏱️]\s/, '').trim();
+    sendAiQuery();
+}
+
+function addMessage(text, type) {
+    const chat = document.getElementById('ai-chat');
+    const div = document.createElement('div');
+    div.className = type === 'ai' ? 'ai-message' : 'user-message';
+    div.textContent = text;
+    chat.appendChild(div);
+    scrollChat();
+}
+
+function scrollChat() {
+    const chat = document.getElementById('ai-chat');
+    chat.scrollTop = chat.scrollHeight;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,575 @@
+{% extends 'metro/base.html' %}
+{% block title %}Book a Ride – SuperMetro Kenya{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-header {
+    background: linear-gradient(135deg, #0D1F12, #0A2E1A);
+    color: white; padding: 48px max(24px, calc((100vw - 1200px)/2)) 40px;
+}
+.page-header .eyebrow { color: #4ADE80; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; }
+.page-header h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 8px; }
+.page-header p { color: rgba(255,255,255,0.65); font-size: 0.95rem; }
+
+.booking-layout {
+    display: grid; grid-template-columns: 1fr 380px; gap: 32px;
+    max-width: 1200px; margin: 40px auto; padding: 0 24px;
+}
+
+/* FORM CARD */
+.form-card {
+    background: white; border-radius: 20px;
+    border: 1px solid var(--border); overflow: hidden;
+}
+.form-section {
+    padding: 28px 32px;
+    border-bottom: 1px solid var(--border);
+}
+.form-section:last-child { border-bottom: none; }
+.form-section-title {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+    margin-bottom: 20px; color: var(--black);
+}
+.step-badge {
+    width: 28px; height: 28px; background: var(--green); color: white;
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; flex-shrink: 0;
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { margin-bottom: 16px; }
+.form-group label {
+    display: block; font-size: 0.8rem; font-weight: 600;
+    color: var(--grey); margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.4px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%; padding: 12px 14px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+    color: var(--black); outline: none; transition: border-color 0.2s;
+    background: white;
+}
+.form-group input:focus,
+.form-group select:focus { border-color: var(--green); }
+.form-group input.error { border-color: #E8231A; }
+.field-hint { font-size: 0.75rem; color: var(--grey); margin-top: 4px; }
+
+/* SCHEDULE SELECTOR */
+#schedule-container { display: none; }
+.schedule-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.schedule-option {
+    border: 2px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    cursor: pointer; transition: all 0.2s; position: relative;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.schedule-option:hover { border-color: var(--green); background: var(--green-light); }
+.schedule-option.selected { border-color: var(--green); background: var(--green-light); }
+.schedule-option input[type=radio] { position: absolute; opacity: 0; }
+.sched-time { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; }
+.sched-arrival { font-size: 0.8rem; color: var(--grey); }
+.sched-seats {
+    font-size: 0.8rem; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px;
+    background: var(--green-light); color: var(--green-dark);
+}
+.sched-seats.low { background: #FEF3C7; color: #92400E; }
+.no-schedules {
+    text-align: center; padding: 24px; color: var(--grey);
+    border: 1px dashed var(--border); border-radius: 12px; font-size: 0.9rem;
+}
+.loading-schedules {
+    text-align: center; padding: 20px; color: var(--grey); font-size: 0.9rem;
+}
+
+/* SIDEBAR */
+.booking-sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+.summary-card {
+    background: white; border-radius: 20px;
+    border: 1px solid var(--border); padding: 24px; position: sticky; top: 88px;
+}
+.summary-card h3 { font-size: 1rem; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.summary-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 12px; font-size: 0.875rem;
+}
+.summary-row .label { color: var(--grey); }
+.summary-row .value { font-weight: 600; text-align: right; max-width: 180px; }
+.summary-total {
+    border-top: 2px solid var(--black); margin-top: 16px; padding-top: 16px;
+    display: flex; justify-content: space-between;
+}
+.summary-total .label { font-weight: 700; font-size: 1rem; }
+.summary-total .value { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--green); }
+
+.mpesa-info-card {
+    background: linear-gradient(135deg, #E8F5ED, #D1FAE5);
+    border: 1px solid rgba(0,166,81,0.2); border-radius: 16px; padding: 20px;
+}
+.mpesa-info-card h4 { font-size: 0.9rem; color: var(--green-dark); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.mpesa-info-card p { font-size: 0.8rem; color: var(--green-dark); opacity: 0.8; line-height: 1.6; }
+
+.btn-submit-booking {
+    width: 100%; padding: 16px; background: var(--green); color: white;
+    border: none; border-radius: 14px; font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 1rem; cursor: pointer;
+    transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.btn-submit-booking:hover { background: var(--green-dark); transform: translateY(-1px); }
+.btn-submit-booking:disabled { background: var(--grey); transform: none; cursor: not-allowed; }
+
+/* PAYMENT MODAL */
+.modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    backdrop-filter: blur(4px);
+}
+.modal-overlay.visible { opacity: 1; pointer-events: all; }
+.modal-card {
+    background: white; border-radius: 24px; padding: 40px;
+    max-width: 420px; width: 90%; text-align: center;
+    transform: scale(0.9); transition: transform 0.3s;
+}
+.modal-overlay.visible .modal-card { transform: scale(1); }
+.modal-icon { font-size: 3.5rem; margin-bottom: 16px; }
+.modal-card h2 { font-size: 1.4rem; margin-bottom: 8px; }
+.modal-card p { color: var(--grey); font-size: 0.9rem; line-height: 1.7; margin-bottom: 24px; }
+.pin-prompt {
+    background: var(--green-light); border: 1px solid rgba(0,166,81,0.2);
+    border-radius: 12px; padding: 16px; margin-bottom: 24px;
+}
+.pin-prompt p { color: var(--green-dark) !important; font-weight: 600; margin-bottom: 0; }
+.amount-display {
+    font-family: 'Syne', sans-serif; font-size: 2rem;
+    font-weight: 800; color: var(--green); margin-bottom: 8px;
+}
+.checking-payment { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--grey); font-size: 0.9rem; }
+.spinner {
+    width: 20px; height: 20px; border: 2px solid var(--border);
+    border-top-color: var(--green); border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.modal-actions { display: flex; gap: 12px; }
+.btn-modal { flex: 1; padding: 12px; border-radius: 10px; border: none; font-family: 'DM Sans', sans-serif; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+.btn-modal-primary { background: var(--green); color: white; }
+.btn-modal-secondary { background: var(--grey-light); color: var(--black); }
+
+@media (max-width: 900px) {
+    .booking-layout { grid-template-columns: 1fr; }
+    .summary-card { position: static; }
+}
+@media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .form-section { padding: 20px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="eyebrow">🎫 Online Booking</div>
+    <h1>Book Your Matatu Ride</h1>
+    <p>Fill in your details, choose a schedule, and pay via M-Pesa in seconds.</p>
+</div>
+
+<div class="booking-layout">
+    <!-- FORM -->
+    <div class="form-card">
+
+        <!-- Step 1: Route -->
+        <div class="form-section">
+            <div class="form-section-title">
+                <div class="step-badge">1</div>
+                Select Your Route
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Route *</label>
+                    <select id="route-select" onchange="onRouteChange()">
+                        <option value="">Choose route...</option>
+                        {% for route in routes %}
+                        <option value="{{ route.id }}" data-fare="{{ route.fare }}">
+                            {{ route.origin }} → {{ route.destination }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Travel Date *</label>
+                    <input type="date" id="travel-date" onchange="onRouteChange()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Number of Passengers *</label>
+                <select id="num-passengers" onchange="updateSummary()">
+                    <option value="1">1 Passenger</option>
+                    <option value="2">2 Passengers</option>
+                    <option value="3">3 Passengers</option>
+                    <option value="4">4 Passengers</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Step 2: Schedule -->
+        <div class="form-section">
+            <div class="form-section-title">
+                <div class="step-badge">2</div>
+                Choose a Departure Time
+            </div>
+            <div id="schedule-placeholder" style="color:var(--grey); font-size:0.9rem; padding: 8px 0;">
+                ← Select a route and date to see available matatus
+            </div>
+            <div id="schedule-container">
+                <div class="schedule-list" id="schedule-list"></div>
+            </div>
+        </div>
+
+        <!-- Step 3: Passenger Details -->
+        <div class="form-section">
+            <div class="form-section-title">
+                <div class="step-badge">3</div>
+                Passenger Information
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" id="passenger-name" placeholder="e.g. John Kamau">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number (M-Pesa) *</label>
+                    <input type="tel" id="passenger-phone" placeholder="e.g. 0712345678">
+                    <div class="field-hint">STK push will be sent to this number</div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="passenger-email" placeholder="optional">
+                </div>
+                <div class="form-group">
+                    <label>National ID / Passport</label>
+                    <input type="text" id="id-number" placeholder="optional">
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: Confirm -->
+        <div class="form-section">
+            <div class="form-section-title">
+                <div class="step-badge">4</div>
+                Confirm & Pay via M-Pesa
+            </div>
+            <p style="font-size:0.875rem; color:var(--grey); margin-bottom:20px; line-height:1.7;">
+                By clicking "Pay with M-Pesa", you agree to our terms of service. An STK Push will be sent to your phone — enter your M-Pesa PIN to complete the booking.
+            </p>
+            <button class="btn-submit-booking" id="pay-btn" onclick="submitBooking()">
+                💚 Pay with M-Pesa
+            </button>
+            <div id="form-error" style="color:#E8231A; font-size:0.85rem; margin-top:12px; display:none;"></div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="booking-sidebar">
+        <div class="summary-card">
+            <h3>📋 Booking Summary</h3>
+            <div class="summary-row">
+                <span class="label">Route</span>
+                <span class="value" id="sum-route">—</span>
+            </div>
+            <div class="summary-row">
+                <span class="label">Date</span>
+                <span class="value" id="sum-date">—</span>
+            </div>
+            <div class="summary-row">
+                <span class="label">Departure</span>
+                <span class="value" id="sum-time">—</span>
+            </div>
+            <div class="summary-row">
+                <span class="label">Passengers</span>
+                <span class="value" id="sum-pax">1</span>
+            </div>
+            <div class="summary-row">
+                <span class="label">Fare per seat</span>
+                <span class="value" id="sum-fare">—</span>
+            </div>
+            <div class="summary-total">
+                <span class="label">Total</span>
+                <span class="value" id="sum-total">KES 0</span>
+            </div>
+        </div>
+
+        <div class="mpesa-info-card">
+            <h4>📱 How M-Pesa Payment Works</h4>
+            <p>After clicking "Pay", you'll receive a prompt on your phone to enter your M-Pesa PIN. The payment goes directly to SuperMetro. Your booking is confirmed instantly.</p>
+        </div>
+    </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="payment-modal">
+    <div class="modal-card">
+        <div id="modal-pending">
+            <div class="modal-icon">📱</div>
+            <h2>STK Push Sent!</h2>
+            <p>A payment request has been sent to your phone.</p>
+            <div class="amount-display" id="modal-amount">KES 0</div>
+            <div class="pin-prompt">
+                <p>📲 Check your phone and enter your M-Pesa PIN to complete payment</p>
+            </div>
+            <div class="checking-payment">
+                <div class="spinner"></div>
+                Waiting for payment confirmation...
+            </div>
+            <div style="margin-top:20px;">
+                <button class="btn-modal btn-modal-secondary" onclick="cancelModal()">Cancel</button>
+            </div>
+        </div>
+        <div id="modal-demo" style="display:none;">
+            <div class="modal-icon">🎉</div>
+            <h2>Booking Initiated!</h2>
+            <div class="amount-display" id="modal-demo-amount">KES 0</div>
+            <div class="pin-prompt" style="background:#FEF3C7; border-color:#F59E0B;">
+                <p style="color:#92400E !important;">⚠️ DEMO MODE: Configure real M-Pesa API keys in settings.py for live STK push payments.</p>
+            </div>
+            <p>Your booking reference: <strong id="modal-ref"></strong></p>
+            <div class="modal-actions" style="margin-top:16px;">
+                <button class="btn-modal btn-modal-primary" onclick="goToSuccess()">View Booking →</button>
+            </div>
+        </div>
+        <div id="modal-success" style="display:none;">
+            <div class="modal-icon">✅</div>
+            <h2>Payment Confirmed!</h2>
+            <p>Your M-Pesa payment was successful. Your seat is reserved.</p>
+            <p><strong id="modal-ref-success"></strong></p>
+            <button class="btn-modal btn-modal-primary" onclick="goToSuccess()" style="width:100%; margin-top:16px;">View Booking Confirmation →</button>
+        </div>
+        <div id="modal-failed" style="display:none;">
+            <div class="modal-icon">❌</div>
+            <h2>Payment Failed</h2>
+            <p>The payment was not completed. Please try again or contact support.</p>
+            <button class="btn-modal btn-modal-secondary" onclick="cancelModal()" style="width:100%; margin-top:16px;">Try Again</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const CSRF = '{{ csrf_token }}';
+let selectedScheduleId = null;
+let selectedFare = 0;
+let bookingRef = '';
+let pollInterval = null;
+
+// Prefill from URL params
+const urlParams = new URLSearchParams(window.location.search);
+const preRoute = urlParams.get('route');
+const preDate = urlParams.get('date');
+const prePax = urlParams.get('pax');
+
+window.addEventListener('DOMContentLoaded', () => {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('travel-date').value = preDate || today;
+    document.getElementById('travel-date').min = today;
+    if (preRoute) {
+        document.getElementById('route-select').value = preRoute;
+        onRouteChange();
+    }
+    if (prePax) document.getElementById('num-passengers').value = prePax;
+});
+
+async function onRouteChange() {
+    const routeId = document.getElementById('route-select').value;
+    const date = document.getElementById('travel-date').value;
+    selectedScheduleId = null;
+    updateSummary();
+
+    if (!routeId) {
+        document.getElementById('schedule-container').style.display = 'none';
+        document.getElementById('schedule-placeholder').style.display = 'block';
+        return;
+    }
+
+    document.getElementById('schedule-placeholder').innerHTML = '<div class="loading-schedules">🔄 Loading available schedules...</div>';
+    document.getElementById('schedule-placeholder').style.display = 'block';
+    document.getElementById('schedule-container').style.display = 'none';
+
+    try {
+        const res = await fetch(`/api/get-schedules/?route_id=${routeId}&date=${date}`);
+        const data = await res.json();
+
+        // Update summary route
+        document.getElementById('sum-route').textContent = data.route.origin + ' → ' + data.route.destination;
+        selectedFare = parseFloat(data.route.fare);
+
+        if (data.schedules.length === 0) {
+            document.getElementById('schedule-placeholder').innerHTML = '<div class="no-schedules">😔 No available schedules for this route on the selected date.</div>';
+            return;
+        }
+
+        document.getElementById('schedule-placeholder').style.display = 'none';
+        document.getElementById('schedule-container').style.display = 'block';
+
+        const list = document.getElementById('schedule-list');
+        list.innerHTML = data.schedules.map(s => `
+            <div class="schedule-option" onclick="selectSchedule(this, ${s.id}, '${s.departure}')" id="sched-${s.id}">
+                <div>
+                    <div class="sched-time">${s.departure}</div>
+                    <div class="sched-arrival">Arrives ~${s.arrival} &nbsp;·&nbsp; ${s.matatu}</div>
+                </div>
+                <div>
+                    <div class="sched-seats ${s.seats <= 3 ? 'low' : ''}">${s.seats} seats</div>
+                </div>
+            </div>
+        `).join('');
+
+        updateSummary();
+    } catch(e) {
+        document.getElementById('schedule-placeholder').innerHTML = '<div class="no-schedules">⚠️ Could not load schedules. Please try again.</div>';
+    }
+}
+
+function selectSchedule(el, id, time) {
+    document.querySelectorAll('.schedule-option').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedScheduleId = id;
+    document.getElementById('sum-time').textContent = time;
+    updateSummary();
+}
+
+function updateSummary() {
+    const pax = parseInt(document.getElementById('num-passengers').value) || 1;
+    const date = document.getElementById('travel-date').value;
+    const routeEl = document.getElementById('route-select');
+    const routeText = routeEl.options[routeEl.selectedIndex]?.text || '—';
+
+    document.getElementById('sum-pax').textContent = pax + ' passenger' + (pax > 1 ? 's' : '');
+    document.getElementById('sum-date').textContent = date || '—';
+    if (selectedFare > 0) {
+        document.getElementById('sum-fare').textContent = 'KES ' + selectedFare.toFixed(0);
+        document.getElementById('sum-total').textContent = 'KES ' + (selectedFare * pax).toFixed(0);
+    }
+}
+
+async function submitBooking() {
+    const name = document.getElementById('passenger-name').value.trim();
+    const phone = document.getElementById('passenger-phone').value.trim();
+    const routeId = document.getElementById('route-select').value;
+    const date = document.getElementById('travel-date').value;
+    const pax = document.getElementById('num-passengers').value;
+    const errEl = document.getElementById('form-error');
+
+    // Validate
+    if (!routeId) { showError('Please select a route.'); return; }
+    if (!date) { showError('Please select a travel date.'); return; }
+    if (!selectedScheduleId) { showError('Please choose a departure time.'); return; }
+    if (!name) { showError('Please enter your full name.'); return; }
+    if (!phone || phone.length < 9) { showError('Please enter a valid phone number.'); return; }
+
+    errEl.style.display = 'none';
+    document.getElementById('pay-btn').disabled = true;
+    document.getElementById('pay-btn').innerHTML = '⏳ Processing...';
+
+    try {
+        const res = await fetch('/api/initiate-payment/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': CSRF,
+            },
+            body: JSON.stringify({
+                route_id: routeId,
+                schedule_id: selectedScheduleId,
+                passenger_name: name,
+                passenger_phone: phone,
+                passenger_email: document.getElementById('passenger-email').value,
+                id_number: document.getElementById('id-number').value,
+                travel_date: date,
+                num_passengers: pax,
+            })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+            bookingRef = data.booking_ref;
+            const total = 'KES ' + parseFloat(data.amount).toFixed(0);
+
+            if (data.demo_mode) {
+                // Demo mode
+                document.getElementById('modal-demo-amount').textContent = total;
+                document.getElementById('modal-ref').textContent = data.booking_ref;
+                showModalState('demo');
+            } else {
+                // Real STK push
+                document.getElementById('modal-amount').textContent = total;
+                showModalState('pending');
+                startPaymentPolling(data.booking_ref);
+            }
+
+            document.getElementById('payment-modal').classList.add('visible');
+        } else {
+            showError(data.error || 'Payment initiation failed. Please try again.');
+        }
+    } catch(e) {
+        showError('Network error. Please check your connection and try again.');
+    }
+
+    document.getElementById('pay-btn').disabled = false;
+    document.getElementById('pay-btn').innerHTML = '💚 Pay with M-Pesa';
+}
+
+function startPaymentPolling(ref) {
+    let attempts = 0;
+    pollInterval = setInterval(async () => {
+        attempts++;
+        if (attempts > 30) { // 2.5 mins timeout
+            clearInterval(pollInterval);
+            showModalState('failed');
+            return;
+        }
+        try {
+            const res = await fetch(`/api/check-payment-status/?booking_ref=${ref}`);
+            const data = await res.json();
+            if (data.status === 'confirmed') {
+                clearInterval(pollInterval);
+                document.getElementById('modal-ref-success').textContent = 'Ref: ' + ref;
+                showModalState('success');
+            } else if (data.status === 'cancelled') {
+                clearInterval(pollInterval);
+                showModalState('failed');
+            }
+        } catch(e) {}
+    }, 5000);
+}
+
+function showModalState(state) {
+    ['pending', 'demo', 'success', 'failed'].forEach(s => {
+        document.getElementById('modal-' + s).style.display = s === state ? 'block' : 'none';
+    });
+}
+
+function cancelModal() {
+    clearInterval(pollInterval);
+    document.getElementById('payment-modal').classList.remove('visible');
+}
+
+function goToSuccess() {
+    window.location.href = '/booking/success/' + bookingRef + '/';
+}
+
+function showError(msg) {
+    const el = document.getElementById('form-error');
+    el.textContent = msg;
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
+{% endblock %}

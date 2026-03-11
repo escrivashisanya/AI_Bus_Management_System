@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SuperMetro Kenya{% endblock %}</title>
+    {% load static %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #00A651;
+            --green-dark: #007A3D;
+            --green-light: #E8F5ED;
+            --red: #E8231A;
+            --black: #0D0D0D;
+            --white: #FAFAFA;
+            --grey: #6B7280;
+            --grey-light: #F3F4F6;
+            --border: #E5E7EB;
+            --shadow: 0 4px 24px rgba(0,0,0,0.08);
+            --radius: 16px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--white);
+            color: var(--black);
+            line-height: 1.6;
+        }
+        h1, h2, h3, h4, h5 { font-family: 'Syne', sans-serif; }
+
+        /* NAV */
+        nav {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(250,250,250,0.92);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 max(24px, calc((100vw - 1200px)/2));
+        }
+        .nav-inner {
+            display: flex; align-items: center; justify-content: space-between;
+            height: 68px;
+        }
+        .nav-logo {
+            display: flex; align-items: center; gap: 10px;
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem;
+            color: var(--black); text-decoration: none;
+        }
+        .nav-logo span { color: var(--green); }
+        .logo-badge {
+            background: var(--green); color: white;
+            width: 36px; height: 36px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; font-weight: 800;
+        }
+        .nav-links { display: flex; align-items: center; gap: 8px; }
+        .nav-links a {
+            padding: 8px 16px; border-radius: 10px;
+            font-weight: 500; font-size: 0.9rem;
+            color: var(--grey); text-decoration: none;
+            transition: all 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: var(--green-light); color: var(--green-dark);
+        }
+        .nav-cta {
+            background: var(--green) !important; color: white !important;
+            font-weight: 600 !important;
+        }
+        .nav-cta:hover { background: var(--green-dark) !important; }
+
+        /* FOOTER */
+        footer {
+            background: var(--black); color: rgba(255,255,255,0.7);
+            padding: 48px max(24px, calc((100vw - 1200px)/2));
+        }
+        .footer-inner {
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px;
+        }
+        .footer-brand h3 { color: white; font-size: 1.3rem; margin-bottom: 12px; }
+        .footer-brand p { font-size: 0.875rem; line-height: 1.7; }
+        .footer-col h4 { color: white; font-size: 0.9rem; font-weight: 600; margin-bottom: 16px; }
+        .footer-col a {
+            display: block; color: rgba(255,255,255,0.6);
+            text-decoration: none; font-size: 0.875rem; margin-bottom: 8px;
+            transition: color 0.2s;
+        }
+        .footer-col a:hover { color: var(--green); }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 24px; margin-top: 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 0.8rem; color: rgba(255,255,255,0.4);
+        }
+        .footer-logo { color: var(--green); font-weight: 800; }
+
+        /* UTILS */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 24px; border-radius: 12px; font-weight: 600;
+            font-size: 0.9rem; cursor: pointer; border: none;
+            transition: all 0.2s; text-decoration: none; font-family: 'DM Sans', sans-serif;
+        }
+        .btn-primary { background: var(--green); color: white; }
+        .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+        .btn-outline {
+            background: transparent; color: var(--green);
+            border: 2px solid var(--green);
+        }
+        .btn-outline:hover { background: var(--green-light); }
+        .btn-lg { padding: 16px 32px; font-size: 1rem; border-radius: 14px; }
+
+        /* MESSAGES */
+        .messages { position: fixed; top: 80px; right: 24px; z-index: 999; }
+        .message {
+            padding: 12px 20px; border-radius: 10px; margin-bottom: 8px;
+            font-size: 0.875rem; font-weight: 500; box-shadow: var(--shadow);
+            animation: slideIn 0.3s ease;
+        }
+        .message.success { background: var(--green); color: white; }
+        .message.error { background: var(--red); color: white; }
+        @keyframes slideIn { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform: translateX(0); } }
+
+        @media (max-width: 768px) {
+            .footer-inner { grid-template-columns: 1fr; gap: 24px; }
+            .nav-links { gap: 4px; }
+            .nav-links a { padding: 6px 10px; font-size: 0.8rem; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<nav>
+    <div class="nav-inner">
+        <a href="{% url 'index' %}" class="nav-logo">
+            <div class="logo-badge">SM</div>
+            Super<span>Metro</span>
+        </a>
+        <div class="nav-links">
+            <a href="{% url 'index' %}">Home</a>
+            <a href="{% url 'schedule' %}">Schedules</a>
+            <a href="{% url 'book_ride' %}" class="nav-cta">Book Ride</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'admin_dashboard' %}">Admin</a>
+            <a href="{% url 'admin_logout' %}">Logout</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+{% if messages %}
+<div class="messages">
+    {% for message in messages %}
+    <div class="message {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer>
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <h3>🚌 SuperMetro</h3>
+            <p>Kenya's most reliable public transport booking platform. Safe, affordable, and convenient travel across Nairobi and beyond.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Travel</h4>
+            <a href="{% url 'book_ride' %}">Book a Ride</a>
+            <a href="{% url 'schedule' %}">View Schedules</a>
+            <a href="#">Routes Map</a>
+            <a href="#">Fares Guide</a>
+        </div>
+        <div class="footer-col">
+            <h4>Company</h4>
+            <a href="#">About Us</a>
+            <a href="#">Careers</a>
+            <a href="#">Safety</a>
+            <a href="#">Contact</a>
+        </div>
+        <div class="footer-col">
+            <h4>Support</h4>
+            <a href="#">Help Center</a>
+            <a href="#">Refund Policy</a>
+            <a href="#">Terms of Use</a>
+            <a href="#">Privacy Policy</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2024 <span class="footer-logo">SuperMetro Kenya</span>. All rights reserved.</span>
+        <span>📍 Nairobi, Kenya &nbsp;|&nbsp; 📞 +254 700 000 000</span>
+    </div>
+</footer>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

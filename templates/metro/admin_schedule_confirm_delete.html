@@ -1,0 +1,21 @@
+{% extends 'metro/admin_base.html' %}
+{% block title %}Delete Schedule – Admin{% endblock %}
+{% block topbar_title %}Delete Schedule{% endblock %}
+
+{% block content %}
+<div style="max-width:500px;">
+    <div class="form-card" style="text-align:center;">
+        <div style="font-size:3rem; margin-bottom:16px;">🗑️</div>
+        <h2 style="margin-bottom:8px;">Delete This Schedule?</h2>
+        <p style="color:var(--grey); margin-bottom:24px;">
+            This will permanently remove the schedule for <strong>{{ schedule.matatu.plate_number }}</strong>
+            on route <strong>{{ schedule.route }}</strong> at <strong>{{ schedule.departure_time|time:"H:i" }}</strong>.
+        </p>
+        <form method="POST" style="display:flex; gap:12px; justify-content:center;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+            <a href="{% url 'admin_schedules' %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,385 @@
+{% extends 'metro/base.html' %}
+{% block title %}SuperMetro Kenya – Book Your Matatu Ride{% endblock %}
+
+{% block extra_css %}
+<style>
+/* HERO */
+.hero {
+    min-height: 88vh;
+    background: linear-gradient(135deg, #0D1F12 0%, #0A2E1A 50%, #0D2B16 100%);
+    display: flex; align-items: center;
+    position: relative; overflow: hidden;
+    padding: 80px max(24px, calc((100vw - 1200px)/2));
+}
+.hero-bg-pattern {
+    position: absolute; inset: 0;
+    background-image:
+        radial-gradient(circle at 20% 80%, rgba(0,166,81,0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(0,166,81,0.1) 0%, transparent 40%),
+        repeating-linear-gradient(45deg, transparent, transparent 60px, rgba(255,255,255,0.015) 60px, rgba(255,255,255,0.015) 61px);
+    pointer-events: none;
+}
+.hero-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 64px;
+    align-items: center; position: relative; z-index: 1; width: 100%;
+}
+.hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,166,81,0.15); border: 1px solid rgba(0,166,81,0.3);
+    color: #4ADE80; padding: 6px 14px; border-radius: 100px;
+    font-size: 0.8rem; font-weight: 600; margin-bottom: 24px;
+    letter-spacing: 0.5px;
+}
+.hero-badge::before { content: ''; width: 8px; height: 8px; background: #4ADE80; border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+.hero h1 {
+    font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+    color: white; line-height: 1.1; margin-bottom: 20px;
+    font-weight: 800;
+}
+.hero h1 .accent { color: #4ADE80; }
+.hero p {
+    color: rgba(255,255,255,0.65); font-size: 1.1rem;
+    line-height: 1.7; margin-bottom: 36px; max-width: 480px;
+}
+.hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.btn-hero-primary {
+    background: var(--green); color: white;
+    padding: 16px 32px; border-radius: 14px;
+    font-weight: 700; font-size: 1rem;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+    transition: all 0.25s;
+    box-shadow: 0 8px 24px rgba(0,166,81,0.4);
+}
+.btn-hero-primary:hover { background: #00C261; transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,166,81,0.5); }
+.btn-hero-secondary {
+    color: rgba(255,255,255,0.8); font-weight: 600; font-size: 0.95rem;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(255,255,255,0.2); padding: 15px 24px; border-radius: 14px;
+    transition: all 0.2s;
+}
+.btn-hero-secondary:hover { background: rgba(255,255,255,0.08); color: white; }
+.hero-stats {
+    display: flex; gap: 32px; margin-top: 48px;
+    padding-top: 36px; border-top: 1px solid rgba(255,255,255,0.1);
+}
+.stat-item {}
+.stat-num { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: white; }
+.stat-label { font-size: 0.8rem; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+/* QUICK BOOK CARD */
+.quick-book-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px; padding: 32px;
+    backdrop-filter: blur(12px);
+}
+.quick-book-card h3 {
+    color: white; font-size: 1.2rem; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 10px;
+}
+.form-group { margin-bottom: 16px; }
+.form-group label {
+    display: block; color: rgba(255,255,255,0.6);
+    font-size: 0.8rem; font-weight: 600; margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+}
+.form-group select, .form-group input {
+    width: 100%; padding: 12px 16px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px; color: white; font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+}
+.form-group select:focus, .form-group input:focus {
+    border-color: var(--green);
+}
+.form-group select option { background: #1a2e1f; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.btn-book-now {
+    width: 100%; padding: 14px; background: var(--green);
+    color: white; border: none; border-radius: 12px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    cursor: pointer; margin-top: 8px;
+    transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-book-now:hover { background: #00C261; transform: translateY(-1px); }
+
+/* ROUTES SECTION */
+.section { padding: 80px max(24px, calc((100vw - 1200px)/2)); }
+.section-header { text-align: center; margin-bottom: 48px; }
+.section-header .eyebrow {
+    color: var(--green); font-size: 0.8rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px;
+}
+.section-header h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); color: var(--black); }
+.section-header p { color: var(--grey); margin-top: 12px; font-size: 1rem; }
+
+.routes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.route-card {
+    background: white; border: 1px solid var(--border);
+    border-radius: 18px; padding: 24px;
+    transition: all 0.3s; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.route-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.1); border-color: var(--green); }
+.route-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.route-icon { background: var(--green-light); width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+.route-fare { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--green); }
+.route-fare span { font-size: 0.75rem; font-weight: 500; color: var(--grey); }
+.route-path { margin-bottom: 12px; }
+.route-origin { font-weight: 600; font-size: 0.95rem; }
+.route-arrow { color: var(--grey); font-size: 0.75rem; margin: 4px 0; }
+.route-dest { font-weight: 600; font-size: 0.95rem; color: var(--green-dark); }
+.route-via { font-size: 0.8rem; color: var(--grey); margin-top: 8px; }
+.route-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--border); }
+.route-book-btn {
+    background: var(--green); color: white; border: none;
+    padding: 8px 16px; border-radius: 8px; font-size: 0.8rem;
+    font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    text-decoration: none; display: inline-block;
+}
+
+/* HOW IT WORKS */
+.how-section { background: var(--grey-light); }
+.steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.step-card { background: white; border-radius: 18px; padding: 28px; text-align: center; }
+.step-number {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: var(--green); color: white;
+    font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+}
+.step-card h4 { font-size: 1rem; margin-bottom: 8px; }
+.step-card p { font-size: 0.875rem; color: var(--grey); }
+
+/* FEATURES */
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.feature-card {
+    padding: 32px; border-radius: 20px;
+    border: 1px solid var(--border);
+}
+.feature-icon { font-size: 2rem; margin-bottom: 16px; }
+.feature-card h3 { font-size: 1.1rem; margin-bottom: 10px; }
+.feature-card p { font-size: 0.875rem; color: var(--grey); line-height: 1.7; }
+
+/* CTA SECTION */
+.cta-section {
+    background: linear-gradient(135deg, var(--green-dark), #004D25);
+    color: white; text-align: center;
+    padding: 80px max(24px, calc((100vw - 1200px)/2));
+}
+.cta-section h2 { font-size: clamp(1.8rem, 3vw, 2.8rem); margin-bottom: 16px; }
+.cta-section p { color: rgba(255,255,255,0.75); font-size: 1.1rem; margin-bottom: 36px; }
+
+@media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .quick-book-card { display: none; }
+    .steps-grid, .features-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+    .steps-grid, .features-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 20px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-grid">
+        <div>
+            <div class="hero-badge">🚌 Kenya's Smart Transport Platform</div>
+            <h1>Travel Smarter.<br>Book Your <span class="accent">Matatu</span><br>Instantly.</h1>
+            <p>From CBD to Westlands, Kasarani to Rongai — SuperMetro connects you to 50+ routes across Nairobi with secure M-Pesa payments and real-time AI scheduling.</p>
+            <div class="hero-actions">
+                <a href="{% url 'book_ride' %}" class="btn-hero-primary">
+                    🎫 Book a Ride Now
+                </a>
+                <a href="{% url 'schedule' %}" class="btn-hero-secondary">
+                    📅 View Schedules
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-num">{{ total_routes }}+</div>
+                    <div class="stat-label">Active Routes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">{{ total_bookings }}+</div>
+                    <div class="stat-label">Trips Booked</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">24/7</div>
+                    <div class="stat-label">AI Support</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick book card -->
+        <div class="quick-book-card">
+            <h3>🗓️ Quick Booking</h3>
+            <div class="form-group">
+                <label>From</label>
+                <select id="qb-route">
+                    <option value="">Select route...</option>
+                    {% for route in routes %}
+                    <option value="{{ route.id }}">{{ route.origin }} → {{ route.destination }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Travel Date</label>
+                    <input type="date" id="qb-date">
+                </div>
+                <div class="form-group">
+                    <label>Passengers</label>
+                    <select id="qb-pax">
+                        <option>1</option><option>2</option><option>3</option><option>4</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-book-now" onclick="quickBook()">
+                Find Available Matatus →
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- POPULAR ROUTES -->
+<section class="section">
+    <div class="section-header">
+        <div class="eyebrow">Popular Routes</div>
+        <h2>Where Do You Want to Go?</h2>
+        <p>Book seats on any of our major routes across Nairobi and surroundings</p>
+    </div>
+    <div class="routes-grid">
+        {% for route in routes %}
+        <div class="route-card">
+            <div class="route-card-header">
+                <div class="route-icon">🚌</div>
+                <div>
+                    <div class="route-fare">KES {{ route.fare }} <span>/ seat</span></div>
+                </div>
+            </div>
+            <div class="route-path">
+                <div class="route-origin">{{ route.origin }}</div>
+                <div class="route-arrow">↓</div>
+                <div class="route-dest">{{ route.destination }}</div>
+            </div>
+            {% if route.via %}
+            <div class="route-via">via {{ route.via }}</div>
+            {% endif %}
+            <div class="route-footer">
+                <span style="font-size:0.8rem; color:var(--grey);">{{ route.distance_km }} km</span>
+                <a href="{% url 'book_ride' %}?route={{ route.id }}" class="route-book-btn">Book →</a>
+            </div>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--grey);">
+            <p>No routes available yet. Check back soon!</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section how-section">
+    <div class="section-header">
+        <div class="eyebrow">How It Works</div>
+        <h2>Book in 4 Simple Steps</h2>
+    </div>
+    <div class="steps-grid">
+        <div class="step-card">
+            <div class="step-number">1</div>
+            <h4>Choose Your Route</h4>
+            <p>Select your origin, destination, and travel date from our 50+ routes.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">2</div>
+            <h4>Pick a Schedule</h4>
+            <p>See available matatus with departure times and seat availability.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">3</div>
+            <h4>Pay via M-Pesa</h4>
+            <p>Receive an STK push on your phone. Enter your M-Pesa PIN to confirm.</p>
+        </div>
+        <div class="step-card">
+            <div class="step-number">4</div>
+            <h4>Receive Confirmation</h4>
+            <p>Get your booking reference instantly. Show it to the driver at boarding.</p>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section">
+    <div class="section-header">
+        <div class="eyebrow">Why SuperMetro?</div>
+        <h2>Built for the Modern Kenyan Traveller</h2>
+    </div>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🤖</div>
+            <h3>AI-Powered Scheduling</h3>
+            <p>Our smart assistant helps you find the best matatu based on your time, budget, and real-time availability.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>Instant M-Pesa Payment</h3>
+            <p>Pay directly from your phone via Safaricom M-Pesa STK Push. No cash needed — fast, safe, confirmed.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🛡️</div>
+            <h3>Seat Guarantee</h3>
+            <p>Booked seats are reserved exclusively for you. No more fighting for space at the bus stop.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📍</div>
+            <h3>Live Schedule Tracking</h3>
+            <p>Know exactly when your matatu is coming. Real-time departure and arrival information.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔔</div>
+            <h3>Booking Confirmations</h3>
+            <p>Receive instant confirmation with your unique booking reference via SMS and on-screen.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🌍</div>
+            <h3>50+ Nairobi Routes</h3>
+            <p>From Westlands to Rongai, Kasarani to Ngong — we cover the routes that matter most to you.</p>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+    <h2>Ready to Travel Smarter?</h2>
+    <p>Join thousands of Kenyans who book their matatu rides online with SuperMetro.</p>
+    <a href="{% url 'book_ride' %}" class="btn btn-lg" style="background:white; color:var(--green-dark); font-weight:700;">
+        🎫 Book Your First Ride →
+    </a>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelector('#qb-date').valueAsDate = new Date();
+
+function quickBook() {
+    const route = document.querySelector('#qb-route').value;
+    const date = document.querySelector('#qb-date').value;
+    const pax = document.querySelector('#qb-pax').value;
+    let url = '/book/';
+    const params = new URLSearchParams();
+    if (route) params.set('route', route);
+    if (date) params.set('date', date);
+    if (pax) params.set('pax', pax);
+    if (params.toString()) url += '?' + params.toString();
+    window.location.href = url;
+}
+</script>
+{% endblock %}
